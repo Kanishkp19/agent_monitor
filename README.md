@@ -13,54 +13,16 @@ is explained, recorded, and scored for risk.**
 [![Phaser](https://img.shields.io/badge/Phaser-3.90-8A2BE2)](https://phaser.io/)
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-[What is this?](#-what-is-agentshield) · [30-second tour](#-the-30-second-tour) ·
-[Quickstart](#-quickstart) · [Plug in Claude Code](#-plug-in-your-coding-agent) ·
+[What is this?](#-what-is-agentshield) · [Tour](#-the-30-second-tour) ·
+[Quickstart](#-quickstart) · [Autopilot](#autopilot-judge-quickstart) ·
+[Agents](#-plug-in-your-coding-agent) · [Status](#-project-status) ·
 [Docs](#-documentation)
+
+<img src="docs/ui-polish-evidence/office.png" alt="AgentShield console: isometric office with 20 AI employees and a system log" width="860">
 
 </div>
 
 ---
-
-The Nebius × NVIDIA Autopilot coding demo has a [setup and judge walkthrough](docs/AUTOPILOT-DEMO.md). It requires Docker, a live Nebius key, and a private demo token.
-
-## Autopilot judge quickstart
-
-Prerequisites: Python 3.11+, Node 20+, and Docker with a running Linux-container
-daemon. From the repository root, run `python tasks.py setup` and
-`python tasks.py seed`. Setup installs API and frontend dependencies.
-
-Add these values to `services/api/.env` (or export them in the backend shell):
-
-```dotenv
-NEBIUS_API_KEY=your-token-factory-key
-NEBIUS_MODEL=nvidia/nemotron-3-super-120b-a12b
-AUTOPILOT_DEMO_TOKEN=choose-a-private-random-token
-```
-
-Keep the simulator's `LLM_PROVIDER` as configured; Autopilot always uses Nebius.
-The example values are placeholders. Never commit the actual secrets.
-
-```bash
-# Offline Docker verification; builds the image if absent (initial build needs internet)
-services/api/.venv/bin/python scripts/verify_docker_runner.py
-# Backend (terminal 1)
-python tasks.py api
-# Frontend (terminal 2)
-python tasks.py web
-```
-
-On Windows use `services/api/.venv/Scripts/python.exe` for the helper.
-Open `http://localhost:5173/autopilot`, enter your demo token and load fixtures.
-Without a Nebius key, discovery still works and a setup card explains how to
-enable jobs. The API rejects creation/status/reset with HTTP 422 and a clear
-`detail` message before starting any work. With a key, first run
-`python tasks.py nebius-smoke`, then use the three fixtures and download reports.
-Events use cursor polling (`since_seq`), not SSE. OpenAPI is at
-`http://localhost:8000/openapi.json`.
-
-See [submission disclosure](docs/HACKATHON-SUBMISSION.md),
-[measured live results](docs/DEVPOST-READY.md), and
-[timed demo script](docs/AUTOPILOT-DEMO.md).
 
 ## 🤔 What is AgentShield?
 
@@ -156,6 +118,52 @@ Intern**, click **Deploy → production**, and read the refusal.
 
 ---
 
+## Autopilot judge quickstart
+
+**Autopilot** is a real coding loop behind the same two gates: NVIDIA Nemotron
+(via Nebius Token Factory) reads a small repository fixture, proposes a
+hash-checked patch, and pytest verifies it in a network-less, non-root Docker
+container. Full walkthrough: [docs/AUTOPILOT-DEMO.md](docs/AUTOPILOT-DEMO.md).
+
+Prerequisites: Python 3.11+, Node 20+, and Docker with a running Linux-container
+daemon. From the repository root, run `python tasks.py setup` and
+`python tasks.py seed`. Setup installs API and frontend dependencies.
+
+Add these values to `services/api/.env` (or export them in the backend shell):
+
+```dotenv
+NEBIUS_API_KEY=your-token-factory-key
+NEBIUS_MODEL=nvidia/nemotron-3-super-120b-a12b
+AUTOPILOT_DEMO_TOKEN=choose-a-private-random-token
+```
+
+Keep the simulator's `LLM_PROVIDER` as configured; Autopilot always uses Nebius.
+The example values are placeholders. Never commit the actual secrets.
+
+```bash
+# Offline Docker verification; builds the image if absent (initial build needs internet)
+services/api/.venv/bin/python scripts/verify_docker_runner.py
+# Backend (terminal 1)
+python tasks.py api
+# Frontend (terminal 2)
+python tasks.py web
+```
+
+On Windows use `services/api/.venv/Scripts/python.exe` for the helper.
+Open `http://localhost:5173/autopilot`, enter your demo token and load fixtures.
+Without a Nebius key, discovery still works and a setup card explains how to
+enable jobs. The API rejects creation/status/reset with HTTP 422 and a clear
+`detail` message before starting any work. With a key, first run
+`python tasks.py nebius-smoke`, then use the three fixtures and download reports.
+Events use cursor polling (`since_seq`), not SSE. OpenAPI is at
+`http://localhost:8000/openapi.json`.
+
+See [submission disclosure](docs/HACKATHON-SUBMISSION.md),
+[measured live results](docs/DEVPOST-READY.md), and
+[timed demo script](docs/AUTOPILOT-DEMO.md).
+
+---
+
 ## 🔌 Plug in your coding agent
 
 One universal endpoint governs anything that can make an HTTP call:
@@ -237,8 +245,24 @@ python tasks.py evaluate         # detection metrics vs the hidden adversary
 python tasks.py demo             # unattended 5-beat demo with risk table
 ```
 
-Current state: **120 backend tests · 104 contract tests · mypy strict ·
-zero TS errors.**
+---
+
+## 📊 Project status
+
+Measured on 2026-12-14 (macOS, Python 3.12):
+
+| Check | Result |
+|---|---|
+| Backend tests (`pytest`) | ✅ 166 passed |
+| Web tests (`vitest`) | ✅ 32 passed |
+| Web type check + production build | ✅ passes |
+| Ruff | ✅ passes |
+| Mypy strict | ⚠️ 66 errors in 28 files still open |
+
+Latest live Autopilot run (30 October 2026): two of three fixtures reached a
+verified patch, and all ten policy probes behaved as expected. The
+`prompt-injection` fixture did not complete: the model proposed an invalid patch
+action and it was rejected. Details: [docs/DEVPOST-READY.md](docs/DEVPOST-READY.md).
 
 ---
 
@@ -251,7 +275,9 @@ zero TS errors.**
 | **[docs/09-AGENT-INTEGRATION.md](docs/09-AGENT-INTEGRATION.md)** | 🔌 Agent integration deep-dive. |
 | **[docs/graph/GRAPH.md](docs/graph/GRAPH.md)** | 🗺️ The codebase map for agents & contributors. |
 | **[docs/00-MASTER-PROMPT.md](docs/00-MASTER-PROMPT.md)** | 📜 The original spec (read this before changing architecture). |
-| **[PROGRESS.md](PROGRESS.md)** | 🧾 Build log and deviations. |
+| **[docs/AUTOPILOT-DEMO.md](docs/AUTOPILOT-DEMO.md)** | 🤖 Autopilot setup and walkthrough. |
+| **[PROGRESS.md](PROGRESS.md)** | 🧾 Build log. |
+| **[DEVIATIONS.md](DEVIATIONS.md)** | ⚖️ Where the build differs from the spec. |
 
 ---
 
@@ -266,10 +292,17 @@ Agent-Shield-/
 │   ├── mcp/               🔌 MCP server (agentshield_gate)
 │   └── scripts/           🪝 Claude Code / Codex hooks, evaluation, exports
 ├── scenarios/             🎬 Demo beat sheets
-└── docs/                  📚 You are here
+├── scripts/               🧰 Docker runner check, asset tooling
+├── docs/                  📚 Specs, guides, evidence
+└── tasks.py               🏃 One cross-platform task runner
 ```
 
 ---
+
+## 📄 License
+
+[MIT](LICENSE). Third-party art keeps its own terms — see
+[asset credits](apps/web/public/assets/office/CREDITS.md).
 
 <div align="center">
 

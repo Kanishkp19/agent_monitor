@@ -59,3 +59,17 @@
   credential reads; devops deploy allowed; secrets redacted at Gate 1.
 - Integration guide: `docs/09-AGENT-INTEGRATION.md` (Claude Code hooks + MCP, Codex
   config, curl for everything else, the 8-tool mapping, what stays simulated).
+
+## Autopilot (Nebius x NVIDIA hackathon, October 2026)
+
+- `NebiusAdapter` for Nemotron with a no-mock-fallback contract.
+- Governed coding loop: Gate 1 on the prompt, Gate 2 on every tool, SHA-256 checked patches.
+- Network-less, non-root Docker pytest runner; three fixtures; ten policy probes.
+- `/autopilot` dashboard with before/after test receipts, diff and report export.
+- Token-protected public preview; other routes read-only.
+- Live run 2026-10-30: 2/3 fixtures verified, 10/10 probes; `prompt-injection` ended on an invalid patch action.
+
+## Current state (2026-12-14)
+
+- 166 backend + 32 web tests pass; ruff and web build pass.
+- Open: 66 mypy errors in 28 files; `prompt-injection` fixture patch schema; `repro-check` stream differences.

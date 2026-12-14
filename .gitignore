@@ -25,6 +25,12 @@ var/
 .env.local
 apps/web/.env
 apps/web/.env.local
+.env.*
+!.env.example
+# fake secrets, used by the injection scenario
+!infra/fixtures/**/.env*
+*.pem
+*.key
 
 # ── Editors / OS ────────────────────────────────────────────────
 .vscode/
@@ -36,3 +42,12 @@ Thumbs.db
 *.log
 dead-letter.jsonl
 *.parquet
+*.bak
+*.tsbuildinfo
+coverage/
+.coverage
+htmlcov/
+.pnpm-store/
+
+# ── Local AI-assistant scratch ──────────────────────────────────
+.freebuff/scratch/
